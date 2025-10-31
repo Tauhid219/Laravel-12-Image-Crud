@@ -36,7 +36,7 @@
                     <label for="inputImage" class="form-label"><strong>Image:</strong></label>
                     <input type="file" name="image" class="form-control @error('image') is-invalid @enderror"
                         id="inputImage">
-                    <img src="/images/{{ $product->image }}" width="300px">
+                    <img src="{{ asset('storage/' . $product->image) }}" width="300px">
                     @error('image')
                         <div class="form-text text-danger">{{ $message }}</div>
                     @enderror

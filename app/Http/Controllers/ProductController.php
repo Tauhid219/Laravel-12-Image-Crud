@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ProductController extends Controller
@@ -41,10 +42,8 @@ class ProductController extends Controller
         $input = $request->all();
 
         if ($image = $request->file('image')) {
-            $destinationPath = 'images/';
-            $profileImage = date('YmdHis') . "." . $image->getClientOriginalExtension();
-            $image->move($destinationPath, $profileImage);
-            $input['image'] = "$profileImage";
+            $imagePath = $image->store('images', 'public');
+            $input['image'] = $imagePath;
         }
 
         Product::create($input);
@@ -82,14 +81,11 @@ class ProductController extends Controller
         $input = $request->all();
 
         if ($image = $request->file('image')) {
-            // delete old image if exists
-            if ($product->image && file_exists(public_path('images/' . $product->image))) {
-                unlink(public_path('images/' . $product->image));
+            if ($product->image) {
+                Storage::disk('public')->delete($product->image);
             }
-            $destinationPath = 'images/';
-            $profileImage = date('YmdHis') . "." . $image->getClientOriginalExtension();
-            $image->move($destinationPath, $profileImage);
-            $input['image'] = "$profileImage";
+            $imagePath = $image->store('images', 'public');
+            $input['image'] = $imagePath;
         } else {
             unset($input['image']);
         }
@@ -105,8 +101,8 @@ class ProductController extends Controller
     public function destroy(Product $product)
     {
         // delete image file if exists
-        if ($product->image && file_exists(public_path('images/' . $product->image))) {
-            unlink(public_path('images/' . $product->image));
+        if ($product->image) {
+            Storage::disk('public')->delete($product->image);
         }
 
         $product->delete();
